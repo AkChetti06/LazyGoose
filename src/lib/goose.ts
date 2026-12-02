@@ -1,44 +1,51 @@
 /**
- * The LazyGoose mark, defined once as a list of path commands in a 100×100
- * box (SVG coordinates, y pointing down). The same definition drives the SVG
- * logo and the extruded 3D emblem, so the brand stays geometrically identical
- * across every surface.
+ * The LazyGoose mark — the sleeping goose from the official logo — as vector
+ * geometry, traced part by part from the logo artwork (src/assets/brand).
+ * The 3D emblem and the static SVG fallback are both built from these parts,
+ * so they keep the logo's exact silhouette and construction.
+ *
+ * Units: the goose spans x ≈ 0–100; y points down (SVG convention).
  */
-export type GooseCmd =
-  | readonly ["M", number, number]
-  | readonly ["L", number, number]
-  | readonly ["Q", number, number, number, number]
-  | readonly ["Z"];
+type Pt = readonly [number, number];
+export type GoosePart = "body" | "wing" | "z1" | "z2" | "z3" | "beak" | "foot";
 
-export const GOOSE_OUTLINE: readonly GooseCmd[] = [
-  ["M", 4, 60],
-  ["L", 30, 55],
-  ["Q", 52, 52, 58, 44],
-  ["L", 61, 22],
-  ["Q", 62, 10, 73, 9],
-  ["L", 80, 10],
-  ["L", 96, 18],
-  ["L", 81, 21],
-  ["Q", 74, 22, 73, 29],
-  ["L", 72, 45],
-  ["Q", 86, 55, 80, 69],
-  ["Q", 73, 80, 52, 80],
-  ["L", 28, 78],
-  ["Z"],
-];
+export const GOOSE_PARTS: Record<GoosePart, readonly Pt[]> = {
+  body: [[75.44, 73.01], [70.35, 72.57], [65.49, 71.24], [60.18, 68.36], [54.65, 63.94], [42.48, 61.06], [38.72, 65.27], [36.06, 67.26], [30.97, 69.91], [25.66, 71.68], [19.91, 72.79], [12.39, 73.01], [7.52, 72.12], [5.09, 70.8], [3.87, 69.14], [3.65, 67.37], [4.31, 65.15], [6.08, 62.5], [11.28, 57.96], [18.47, 53.87], [14.71, 49.0], [12.72, 43.69], [12.28, 41.04], [12.28, 37.06], [12.72, 33.96], [11.62, 31.97], [10.95, 29.31], [11.17, 27.1], [11.84, 26.0], [13.05, 25.0], [14.82, 24.56], [17.04, 24.78], [19.25, 25.66], [22.12, 23.67], [23.89, 23.23], [26.11, 23.23], [28.54, 23.89], [32.74, 24.12], [36.06, 24.78], [40.27, 26.11], [45.35, 28.54], [50.44, 32.08], [54.76, 36.39], [61.06, 44.69], [63.27, 46.02], [74.34, 49.78], [79.42, 52.65], [83.3, 56.31], [85.07, 58.74], [86.62, 62.06], [84.29, 61.95], [82.3, 62.39], [79.65, 63.94], [77.54, 66.04], [76.22, 68.25], [75.55, 70.24]],
+  wing: [[91.59, 60.84], [88.05, 60.84], [86.39, 57.85], [84.18, 54.98], [81.86, 52.65], [78.1, 50.0], [73.45, 47.79], [65.93, 45.35], [65.6, 45.02], [72.35, 45.13], [79.2, 46.46], [86.06, 48.89], [94.91, 51.33], [97.79, 52.65], [99.45, 54.09], [100.11, 55.64], [100.11, 56.53], [99.12, 58.41], [98.01, 59.29], [95.8, 60.18]],
+  z1: [[70.8, 37.83], [69.47, 37.83], [68.92, 37.28], [68.92, 36.84], [71.13, 33.74], [70.8, 33.41], [68.58, 33.41], [68.47, 32.63], [68.81, 32.3], [72.57, 32.08], [73.12, 32.85], [71.13, 36.17], [71.46, 36.5], [73.23, 36.28], [73.56, 36.62], [73.56, 37.28], [73.01, 37.61], [71.02, 37.61]],
+  z2: [[80.97, 31.64], [76.55, 31.64], [76.0, 31.31], [76.0, 30.2], [77.1, 29.09], [77.77, 27.77], [79.54, 25.77], [79.2, 25.44], [76.11, 25.44], [75.55, 24.89], [75.88, 23.89], [76.33, 23.67], [81.64, 23.45], [82.41, 24.23], [82.19, 25.11], [78.65, 29.54], [78.98, 29.87], [81.42, 29.87], [81.64, 29.65], [82.3, 29.65], [82.85, 30.2], [82.85, 31.08], [82.52, 31.42], [81.19, 31.42]],
+  z3: [[93.36, 26.55], [92.04, 26.55], [91.81, 26.33], [85.84, 25.66], [85.07, 25.11], [85.07, 24.0], [85.29, 23.56], [88.05, 21.02], [89.16, 20.35], [91.04, 18.47], [90.49, 17.92], [86.5, 17.26], [86.17, 16.92], [86.17, 16.04], [86.73, 15.49], [88.72, 15.49], [88.94, 15.71], [90.27, 15.71], [90.49, 15.93], [93.81, 16.15], [94.8, 16.7], [94.8, 18.25], [88.61, 23.56], [88.94, 23.89], [93.58, 24.56], [93.92, 24.89], [93.92, 26.0]],
+  beak: [[89.38, 76.77], [84.07, 76.11], [75.77, 72.9], [75.55, 71.13], [76.0, 69.14], [77.54, 66.26], [80.09, 63.72], [82.74, 62.39], [86.28, 62.17], [86.84, 62.5], [87.28, 63.38], [92.37, 69.36], [93.92, 72.23], [93.69, 74.67], [92.04, 76.11]],
+  foot: [[15.27, 50.22], [9.51, 50.0], [4.65, 48.67], [2.21, 47.35], [0.77, 45.91], [0.11, 44.58], [0.11, 42.81], [1.55, 41.37], [4.2, 41.15], [4.76, 40.6], [4.54, 40.15], [4.76, 38.83], [5.97, 37.17], [7.08, 36.73], [9.73, 37.17], [12.28, 38.83], [12.28, 41.92], [12.94, 45.02]],
+};
 
-/** Eye, as a circle — cut out of the extrusion, punched through the logo. */
-export const GOOSE_EYE = { cx: 72.5, cy: 15.5, r: 2.2 } as const;
+/** Eye — punched through the body (enlarged a touch so it survives the 3D bevel). */
+export const GOOSE_EYE = { cx: 73.2, cy: 62.6, r: 2.1 } as const;
 
-/** Engraved wing chevron (decorative stroke only). */
-export const GOOSE_WING: readonly (readonly [number, number])[] = [
-  [24, 62],
-  [50, 60],
-  [66, 66],
-];
+export type SmoothSeg = { ctrl: Pt; to: Pt };
 
-export function goosePathD(): string {
-  return GOOSE_OUTLINE.map((c) => c.join(" ")).join(" ");
+/**
+ * Smooths a traced polygon into a closed chain of quadratic curves: each
+ * vertex becomes a control point and the curve passes through edge midpoints,
+ * which reproduces the logo's soft, rounded contours.
+ */
+export function smoothPart(p: readonly Pt[]): { start: Pt; segs: SmoothSeg[] } {
+  const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const n = p.length;
+  const segs: SmoothSeg[] = [];
+  for (let i = 0; i < n; i++) segs.push({ ctrl: p[(i + 1) % n], to: mid(p[(i + 1) % n], p[(i + 2) % n]) });
+  return { start: mid(p[0], p[1]), segs };
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+export function partPathD(part: GoosePart): string {
+  const { start, segs } = smoothPart(GOOSE_PARTS[part]);
+  return (
+    `M ${r2(start[0])} ${r2(start[1])} ` +
+    segs.map((s) => `Q ${s.ctrl[0]} ${s.ctrl[1]} ${r2(s.to[0])} ${r2(s.to[1])}`).join(" ") +
+    " Z"
+  );
 }
 
 export function gooseEyeD(): string {

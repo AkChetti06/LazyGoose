@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { LogoMark, Wordmark } from "./Logo";
+import { Logo } from "./Logo";
 import { GithubIcon } from "./ui/GithubIcon";
 import { REPO_URL } from "@/lib/goose";
 
@@ -49,11 +49,8 @@ export function Nav() {
             : "border-white/[0.06] bg-transparent"
         }`}
       >
-        <a href="#top" className="group flex items-center gap-2.5 rounded-sm" aria-label="LazyGoose — back to top">
-          <span className="grid h-8 w-8 place-items-center rounded-[6px] border border-line bg-surface">
-            <LogoMark className="h-5 w-5 transition-transform duration-500 group-hover:-translate-y-px" />
-          </span>
-          <Wordmark className="text-[15px]" />
+        <a href="#top" className="flex items-center rounded-sm px-1" aria-label="LazyGoose — back to top">
+          <Logo priority className="!h-[26px] sm:!h-[28px]" />
         </a>
 
         <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">

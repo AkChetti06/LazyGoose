@@ -1,4 +1,4 @@
-import { gooseEyeD, goosePathD } from "@/lib/goose";
+import { gooseEyeD, partPathD } from "@/lib/goose";
 import type { SceneVariant } from "./SceneSlot";
 
 /**
@@ -32,6 +32,11 @@ export function StaticEmblem({ variant }: { variant: SceneVariant }) {
             <stop offset="0.8" stopColor="#6f6f6f" />
             <stop offset="1" stopColor="#bdbdbd" />
           </linearGradient>
+          <linearGradient id={`sb-${variant}`} x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stopColor="#ffb25c" />
+            <stop offset="0.5" stopColor="#e8801f" />
+            <stop offset="1" stopColor="#a8560f" />
+          </linearGradient>
           <radialGradient id={`sg-${variant}`}>
             <stop offset="0" stopColor="#ffffff" stopOpacity="0.16" />
             <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
@@ -48,14 +53,16 @@ export function StaticEmblem({ variant }: { variant: SceneVariant }) {
           <circle cx="136" cy="28" r="1.6" />
           <circle cx="118" cy="96" r="1.2" />
         </g>
-        <path
-          d={`${goosePathD()} ${gooseEyeD()}`}
-          fill={`url(#se-${variant})`}
-          fillRule="evenodd"
-          stroke="#ffffff"
-          strokeOpacity="0.35"
-          strokeWidth="0.4"
-        />
+        {/* same plate order as the logo: wing and foot behind the body, beak in front */}
+        <g stroke="#ffffff" strokeOpacity="0.3" strokeWidth="0.4">
+          <path d={partPathD("wing")} fill={`url(#se-${variant})`} opacity="0.8" />
+          <path d={partPathD("foot")} fill={`url(#sb-${variant})`} />
+          <path d={`${partPathD("body")} ${gooseEyeD()}`} fill={`url(#se-${variant})`} fillRule="evenodd" />
+          <path d={partPathD("beak")} fill={`url(#sb-${variant})`} />
+          <path d={partPathD("z1")} fill="#bdbdbd" />
+          <path d={partPathD("z2")} fill="#bdbdbd" />
+          <path d={partPathD("z3")} fill="#bdbdbd" />
+        </g>
       </svg>
     </div>
   );

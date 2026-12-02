@@ -34,6 +34,12 @@ src/
   lib/              brand geometry, architecture model, demo script
 ```
 
+## Brand
+
+- `src/assets/brand/lazygoose-logo.png` is the official lockup (sleeping goose + wordmark), converted from the black-background artwork to transparency.
+- `src/lib/goose.ts` holds the goose traced part by part from the logo (body, wing, beak, foot, "zzz"). The 3D emblem and the static SVG fallback are both built from it.
+- `src/app/icon.png`, `apple-icon.png` and `opengraph-image.png` are generated from the logo.
+
 ## Performance & accessibility notes
 
 - 3D scenes are dynamically imported, mounted only near the viewport, and paused off-screen.

@@ -15,7 +15,6 @@ export const metadata: Metadata = {
     description: PROJECT_TITLE,
     type: "website",
   },
-  icons: { icon: "/icon.svg" },
 };
 
 export const viewport: Viewport = {

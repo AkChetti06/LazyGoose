@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { GOOSE_EYE, GOOSE_OUTLINE } from "@/lib/goose";
+import { GOOSE_EYE, GOOSE_PARTS, smoothPart, type GoosePart } from "@/lib/goose";
 import type { SceneVariant, Tier } from "./SceneSlot";
 
 type Props = {
@@ -36,35 +36,97 @@ function usePointerTracking(enabled: boolean) {
 /* Goose geometry                                                      */
 /* ------------------------------------------------------------------ */
 
-function buildGooseShape(): THREE.Shape {
+type PlateSpec = {
+  part: GoosePart;
+  depth: number;
+  bevel: number;
+  bevelSize: number;
+  /** z of the plate's mid-plane, in logo units (front is +z) */
+  z: number;
+  finish: "chrome" | "satin" | "ember" | "steel";
+};
+
+// Plate stack mirrors the logo's layering: wing and foot sit behind the body,
+// the beak sits in front, and the "zzz" floats above.
+const PLATES: PlateSpec[] = [
+  { part: "wing", depth: 5, bevel: 1.4, bevelSize: 0.7, z: -4.5, finish: "satin" },
+  { part: "foot", depth: 4, bevel: 1.2, bevelSize: 0.6, z: -4, finish: "ember" },
+  { part: "body", depth: 8, bevel: 2, bevelSize: 0.9, z: 0, finish: "chrome" },
+  { part: "beak", depth: 7, bevel: 1.6, bevelSize: 0.7, z: 1.8, finish: "ember" },
+  { part: "z1", depth: 2.5, bevel: 0.6, bevelSize: 0.35, z: 2, finish: "steel" },
+  { part: "z2", depth: 2.5, bevel: 0.6, bevelSize: 0.35, z: 2, finish: "steel" },
+  { part: "z3", depth: 2.5, bevel: 0.6, bevelSize: 0.35, z: 2, finish: "steel" },
+];
+
+function partShape(part: GoosePart): THREE.Shape {
   const s = new THREE.Shape();
-  for (const c of GOOSE_OUTLINE) {
-    if (c[0] === "M") s.moveTo(c[1], -c[2]);
-    else if (c[0] === "L") s.lineTo(c[1], -c[2]);
-    else if (c[0] === "Q") s.quadraticCurveTo(c[1], -c[2], c[3], -c[4]);
-    else s.closePath();
+  const { start, segs } = smoothPart(GOOSE_PARTS[part]);
+  s.moveTo(start[0], -start[1]);
+  for (const seg of segs) s.quadraticCurveTo(seg.ctrl[0], -seg.ctrl[1], seg.to[0], -seg.to[1]);
+  s.closePath();
+  if (part === "body") {
+    const eye = new THREE.Path();
+    eye.absarc(GOOSE_EYE.cx, -GOOSE_EYE.cy, GOOSE_EYE.r, 0, Math.PI * 2, true);
+    s.holes.push(eye);
   }
-  const eye = new THREE.Path();
-  eye.absarc(GOOSE_EYE.cx, -GOOSE_EYE.cy, GOOSE_EYE.r, 0, Math.PI * 2, true);
-  s.holes.push(eye);
   return s;
 }
 
-function useGooseGeometry(segments: number) {
+/** Centre of the goose itself (zzz excluded), in shape space. */
+function gooseCentre(): [number, number] {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const k of ["body", "wing", "beak", "foot"] as const)
+    for (const [x, y] of GOOSE_PARTS[k]) {
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+      y0 = Math.min(y0, -y); y1 = Math.max(y1, -y);
+    }
+  return [(x0 + x1) / 2, (y0 + y1) / 2];
+}
+
+function useGoosePlates(segments: number) {
   return useMemo(() => {
-    const geo = new THREE.ExtrudeGeometry(buildGooseShape(), {
-      depth: 9,
-      bevelEnabled: true,
-      bevelThickness: 2.4,
-      bevelSize: 1.6,
-      bevelSegments: segments,
-      curveSegments: segments * 4,
+    const [cx, cy] = gooseCentre();
+    const plates = PLATES.map((p) => {
+      const geo = new THREE.ExtrudeGeometry(partShape(p.part), {
+        depth: p.depth,
+        bevelEnabled: true,
+        bevelThickness: p.bevel,
+        bevelSize: p.bevelSize,
+        bevelSegments: segments,
+        curveSegments: segments * 3,
+      });
+      geo.translate(-cx, -cy, p.z - p.depth / 2);
+      geo.computeVertexNormals();
+      return { ...p, geo };
     });
-    geo.center();
-    geo.computeVertexNormals();
-    const edges = new THREE.EdgesGeometry(geo, 28);
-    return { geo, edges };
+    const body = plates.find((p) => p.part === "body")!.geo;
+    const wing = plates.find((p) => p.part === "wing")!.geo;
+    return {
+      plates,
+      bodyEdges: new THREE.EdgesGeometry(body, 32),
+      wingEdges: new THREE.EdgesGeometry(wing, 32),
+      eye: [GOOSE_EYE.cx - cx, -GOOSE_EYE.cy - cy, 0] as [number, number, number],
+    };
   }, [segments]);
+}
+
+function Finish({ kind }: { kind: PlateSpec["finish"] }) {
+  if (kind === "ember")
+    // Anodised metal in the logo's orange.
+    return (
+      <meshPhysicalMaterial color="#e8822a" metalness={0.75} roughness={0.3} clearcoat={1} clearcoatRoughness={0.12} envMapIntensity={1.1} />
+    );
+  if (kind === "satin")
+    return (
+      <meshPhysicalMaterial color="#dedbd6" metalness={0.3} roughness={0.32} clearcoat={0.8} clearcoatRoughness={0.15} envMapIntensity={1.1} />
+    );
+  if (kind === "steel")
+    return <meshStandardMaterial color="#d4d4d4" metalness={1} roughness={0.24} envMapIntensity={1.3} />;
+  // Glossy white "ceramic-metal": keeps the logo's white goose while still
+  // catching the studio's chrome highlights through the clearcoat.
+  return (
+    <meshPhysicalMaterial color="#f1efea" metalness={0.35} roughness={0.22} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={1.25} />
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -74,7 +136,8 @@ function useGooseGeometry(segments: number) {
 function Emblem({ variant, tier, reduced }: { variant: SceneVariant; tier: Tier; reduced: boolean }) {
   const group = useRef<THREE.Group>(null);
   const scaffold = useRef<THREE.LineSegments>(null);
-  const { geo, edges } = useGooseGeometry(tier === "high" ? 6 : 3);
+  const zzz = useRef<(THREE.Mesh | null)[]>([]);
+  const { plates, bodyEdges, wingEdges, eye } = useGoosePlates(tier === "high" ? 6 : 3);
   const hero = variant === "hero";
 
   useFrame((state, dt) => {
@@ -85,40 +148,65 @@ function Emblem({ variant, tier, reduced }: { variant: SceneVariant; tier: Tier;
     g.scale.setScalar(fit);
     const t = state.clock.elapsedTime;
     const scroll = hero ? Math.min(window.scrollY / window.innerHeight, 1.2) : 0;
-    const baseY = reduced ? -0.42 : -0.42 + Math.sin(t * 0.18) * 0.38;
+    const baseY = reduced ? -0.32 : -0.32 + Math.sin(t * 0.18) * 0.3;
     const targetY = baseY + pointer.x * 0.28 + scroll * 1.1;
-    const targetX = (reduced ? 0.06 : 0.06 + Math.sin(t * 0.31) * 0.04) - pointer.y * 0.14 + scroll * 0.25;
+    const targetX = (reduced ? 0.12 : 0.12 + Math.sin(t * 0.31) * 0.04) - pointer.y * 0.14 + scroll * 0.25;
     const k = 1 - Math.exp(-dt * 3);
     g.rotation.y += (targetY - g.rotation.y) * k;
     g.rotation.x += (targetX - g.rotation.x) * k;
     g.position.y = (hero ? 0.15 : 0) + (reduced ? 0 : Math.sin(t * 0.6) * 0.06) - scroll * 0.6;
     g.position.z = -scroll * 1.6;
+    if (!reduced)
+      // The sleeping "zzz" drifts gently, each letter out of phase.
+      zzz.current.forEach((m, i) => {
+        if (!m) return;
+        m.position.y = Math.sin(t * 1.1 - i * 0.9) * 1.4;
+        m.rotation.z = Math.sin(t * 0.8 - i) * 0.06;
+      });
     if (scaffold.current) {
       const m = scaffold.current.material as THREE.LineBasicMaterial;
-      m.opacity = 0.18 + (reduced ? 0 : Math.sin(t * 1.2) * 0.06);
+      m.opacity = 0.16 + (reduced ? 0 : Math.sin(t * 1.2) * 0.05);
     }
   });
 
-  const s = hero ? 0.028 : 0.04;
+  const s = hero ? 0.0275 : 0.048;
+  let zi = 0;
 
   return (
     <group ref={group}>
       <group scale={s}>
-        <mesh geometry={geo} castShadow>
-          <meshPhysicalMaterial
-            color="#e2e2e2"
-            metalness={1}
-            roughness={0.18}
-            clearcoat={1}
-            clearcoatRoughness={0.06}
-            envMapIntensity={1.35}
-          />
+        {plates.map((p) => {
+          const isZ = p.part.startsWith("z");
+          const idx = isZ ? zi++ : -1;
+          return (
+            <mesh
+              key={p.part}
+              geometry={p.geo}
+              ref={
+                isZ
+                  ? (el) => {
+                      zzz.current[idx] = el;
+                    }
+                  : undefined
+              }
+            >
+              <Finish kind={p.finish} />
+            </mesh>
+          );
+        })}
+        {/* glossy eye set into the body */}
+        <mesh position={eye}>
+          <sphereGeometry args={[2.0, 24, 24]} />
+          <meshPhysicalMaterial color="#0a0a0a" metalness={0.2} roughness={0.15} clearcoat={1} />
         </mesh>
-        <lineSegments geometry={edges} scale={1.004}>
-          <lineBasicMaterial color="#ffffff" transparent opacity={0.22} />
+        <lineSegments geometry={bodyEdges} scale={1.003}>
+          <lineBasicMaterial color="#ffffff" transparent opacity={0.2} />
         </lineSegments>
-        <lineSegments ref={scaffold} geometry={edges} scale={1.16} position={[0, 0, -6]}>
-          <lineBasicMaterial color="#c0c0c0" transparent opacity={0.18} depthWrite={false} />
+        <lineSegments geometry={wingEdges} scale={1.003}>
+          <lineBasicMaterial color="#ffffff" transparent opacity={0.14} />
+        </lineSegments>
+        <lineSegments ref={scaffold} geometry={bodyEdges} scale={1.14} position={[0, 0, -7]}>
+          <lineBasicMaterial color="#c0c0c0" transparent opacity={0.16} depthWrite={false} />
         </lineSegments>
       </group>
     </group>
@@ -433,7 +521,7 @@ function HeroRig() {
   // Offset the composition right on wide screens so it sits beside the headline.
   useFrame(({ camera, size }) => {
     const wide = size.width >= 900;
-    const targetX = wide ? -2.45 : 0;
+    const targetX = wide ? -2.55 : 0;
     const targetY = wide ? 0.1 : -1.25;
     camera.position.x += (targetX - camera.position.x) * 0.1;
     camera.position.y += (targetY + 0.6 - camera.position.y) * 0.1;

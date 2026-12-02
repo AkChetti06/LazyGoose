@@ -1,5 +1,5 @@
 import { PROJECT_TITLE, REPO_URL } from "@/lib/goose";
-import { LogoMark, Wordmark } from "./Logo";
+import { Logo } from "./Logo";
 
 export function Footer() {
   return (
@@ -11,10 +11,7 @@ export function Footer() {
       <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-3">
-              <LogoMark className="h-7 w-7" />
-              <Wordmark className="text-lg" />
-            </div>
+            <Logo className="!h-9" />
             <p className="mt-5 max-w-md text-[13px] leading-relaxed text-muted">{PROJECT_TITLE}</p>
           </div>
 
