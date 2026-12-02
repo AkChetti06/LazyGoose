@@ -138,8 +138,8 @@ function Graph({
         {/* Edge annotations */}
         {layout === WIDE && (
           <g className="font-mono" fontSize={9.5} letterSpacing={1.6} fill="#6f6f6f">
-            <text x={575} y={10} textAnchor="middle">CONTINUOUS FEEDBACK LOOP</text>
-            <text x={640} y={252} textAnchor="middle">REWORK ON REJECT</text>
+            <text x={575} y={30} textAnchor="middle">CONTINUOUS FEEDBACK LOOP</text>
+            <text x={680} y={197} textAnchor="middle">REWORK ON REJECT</text>
           </g>
         )}
       </svg>

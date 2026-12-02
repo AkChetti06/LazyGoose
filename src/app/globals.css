@@ -268,12 +268,42 @@ body {
   }
 }
 
-/* Industrial research interface: restrained surfaces, crisp rules, no theatrical shine. */
-.grain { opacity: 0.018; }
-.metal-text { background-image: none; color: #e7e7e7; }
-.metal-text-soft { background-image: none; color: #bdbdbd; }
-.btn-chrome { background: #dedede; color: #101010; box-shadow: inset 0 1px 0 #fff, 0 1px 3px #0005; }
-.btn-chrome:hover { background: #f5f5f5; }
-.glass { background: rgb(17 17 17 / 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+/* Brushed-metal surface language: depth from light, not from shine. */
+.grain { opacity: 0.028; }
+.metal-text {
+  background-image: linear-gradient(180deg, #fbfbfa 0%, #e4e4e2 38%, #a9a9a7 78%, #8c8c8a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.metal-text-soft {
+  background-image: linear-gradient(180deg, #d6d6d4 0%, #a3a3a1 60%, #7c7c7a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.btn-chrome {
+  background: linear-gradient(180deg, #f6f6f5 0%, #d8d8d6 100%);
+  color: #0a0a0a;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px -16px rgb(255 255 255 / 0.25);
+  transition: background 200ms, box-shadow 200ms, transform 200ms;
+}
+.btn-chrome:hover { background: linear-gradient(180deg, #ffffff 0%, #e6e6e4 100%); }
+.btn-chrome:active { transform: translateY(1px); }
+.btn-ghost { transition: border-color 200ms, background 200ms, color 200ms; }
+.glass { background: rgb(14 14 14 / 0.72); backdrop-filter: blur(16px) saturate(120%); -webkit-backdrop-filter: blur(16px) saturate(120%); }
 .pointer-light { background: none; }
-.hairline-x { background: var(--color-line); }
+.hairline-x { background: linear-gradient(90deg, transparent, #3d3d3d 20%, #3d3d3d 80%, transparent); }
+
+/* Signal travelling along an SVG route (used by diagrams). Hidden under reduced motion via .motion-only. */
+@keyframes lg-route {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: var(--route-len, -400); }
+}
+.route-signal {
+  stroke-dasharray: 10 var(--route-gap, 390);
+  animation: lg-route var(--route-dur, 4s) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-signal { animation: none !important; opacity: 0; }
+}

@@ -4,10 +4,14 @@ import { Reveal } from "./ui/Reveal";
 
 export function FinalCTA() {
   return (
-    <section aria-labelledby="cta-title" className="relative isolate overflow-hidden border-t border-line/60 pb-28 pt-10 sm:pb-36">
-      <SceneSlot variant="cta" className="mx-auto mb-8 h-[230px] w-full max-w-md sm:h-[280px]" />
+    <section aria-labelledby="cta-title" className="relative isolate overflow-hidden border-t border-line/60 pb-28 sm:pb-36">
+      <div className="relative h-[58svh] min-h-[340px] w-full">
+        <SceneSlot variant="cta" className="!absolute inset-0" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-void to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-void" />
+      </div>
 
-      <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
+      <div className="relative mx-auto -mt-16 max-w-5xl px-5 text-center sm:-mt-20 sm:px-8">
         <Reveal>
           <h2 id="cta-title" className="font-display font-medium leading-[0.98] tracking-[-0.045em]">
             <span className="block text-[clamp(1.5rem,3.4vw,2.6rem)] tracking-[-0.03em] text-muted">The future of software engineering</span>

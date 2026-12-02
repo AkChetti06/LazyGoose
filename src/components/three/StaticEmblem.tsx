@@ -1,32 +1,34 @@
-import { outline, wing, svgPath } from "./emblemGeometry";
+import Image from "next/image";
 import type { SceneVariant } from "./SceneSlot";
 
+/**
+ * Zero-JS stand-in for the WebGL scene: a still render of the same sculpture
+ * (public/models/goose-poster.webp, captured from the live scene). Shown while
+ * the 3D scene loads, and permanently on devices without WebGL or with
+ * Save-Data enabled. The render sits on the page colour, so it blends in.
+ */
 export function StaticEmblem({ variant }: { variant: SceneVariant }) {
-  const metal = "emblem-metal-" + variant;
-  const plate = "emblem-plate-" + variant;
+  const hero = variant === "hero";
   return (
-    <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-      <svg viewBox="0 0 140 120" className="h-[87%] w-[90%] max-w-[440px]" aria-hidden="true">
-        <defs>
-          <linearGradient id={metal} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#efefef" /><stop offset=".5" stopColor="#a4a4a4" /><stop offset=".75" stopColor="#e2e2e2" /><stop offset="1" stopColor="#777" />
-          </linearGradient>
-          <linearGradient id={plate} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#303030" /><stop offset="1" stopColor="#111" />
-          </linearGradient>
-        </defs>
-        <rect x="6" y="9" width="128" height="105" rx="3" fill="#090909" />
-        <rect x="5" y="5" width="128" height="105" rx="3" fill={`url(#${plate})`} stroke="#666" strokeWidth=".5" />
-        <rect x="8" y="8" width="122" height="99" rx="2" fill="#171717" stroke="#3a3a3a" strokeWidth=".5" />
-        {[12, 126].flatMap(x => [12, 103].map(y => <circle key={x + ":" + y} cx={x} cy={y} r="1.3" fill="#888" />))}
-        <g transform="translate(16 7)">
-          <path d={svgPath(outline)} fill="#555" transform="translate(0 3)" />
-          <path d={svgPath(outline)} fill={`url(#${metal})`} stroke="#eee" strokeWidth=".55" />
-          <path d={svgPath(wing)} fill="#808080" stroke="#bdbdbd" strokeWidth=".5" />
-          <circle cx="79" cy="20" r="1.25" fill="#151515" />
-        </g>
-        <path d="M57 101H81" stroke="#999" strokeWidth=".6" />
-      </svg>
+    <div className="absolute inset-0 overflow-hidden">
+      <Image
+        src="/models/goose-poster.webp"
+        alt=""
+        width={1600}
+        height={1001}
+        priority={hero}
+        sizes={hero ? "(min-width: 900px) 62vw, 100vw" : "(min-width: 768px) 48rem, 100vw"}
+        style={{
+          // feather the render's studio floor into the page colour
+          maskImage: "radial-gradient(closest-side, #000 58%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(closest-side, #000 58%, transparent 100%)",
+        }}
+        className={
+          hero
+            ? "absolute left-1/2 top-[6%] w-[150%] max-w-none -translate-x-1/2 md:left-auto md:right-[-6%] md:top-1/2 md:w-[66%] md:-translate-x-0 md:-translate-y-[48%]"
+            : "absolute left-1/2 top-1/2 w-full max-w-3xl -translate-x-1/2 -translate-y-1/2"
+        }
+      />
     </div>
   );
 }

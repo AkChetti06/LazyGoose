@@ -9,7 +9,7 @@ This repository currently contains the project's landing page. The agent system 
 - Next.js 16 (App Router), React 19, TypeScript
 - Tailwind CSS 4
 - Motion (`motion/react`) for reveals and scroll-linked transforms
-- three.js + React Three Fiber + Drei for the hero and closing emblem scenes (custom GLSL for the grid floor and particles)
+- three.js + React Three Fiber + Drei for the hero and closing scenes (custom GLSL for the floor pathways and scan band, meshopt-compressed GLB)
 - Self-hosted fonts: Geist, Space Grotesk, JetBrains Mono
 
 ## Scripts
@@ -39,6 +39,25 @@ src/
 - `src/assets/brand/lazygoose-logo.png` is the official lockup (sleeping goose + wordmark), converted from the black-background artwork to transparency.
 - `src/lib/goose.ts` holds the goose traced part by part from the logo (body, wing, beak, foot, "zzz"). The 3D emblem and the static SVG fallback are both built from it.
 - `src/app/icon.png`, `apple-icon.png` and `opengraph-image.png` are generated from the logo.
+
+## The goose sculpture
+
+The hero figurine is a real 3D model, not an extruded logo. `scripts/sculpt-goose.py` builds it as a signed-distance field: body, neck, head, folded and sprawled wings, tail, beak and feet are blended with smooth unions in the logo's sleeping pose. The script then:
+
+1. meshes the field with marching cubes, smooths and decimates it;
+2. snaps the vertices back onto the exact surface and takes normals from the field gradient, so the shading stays smooth;
+3. bakes a matching soft contact shadow (`public/models/goose-shadow.png`).
+
+To regenerate it:
+
+```bash
+python scripts/sculpt-goose.py        # needs numpy, scikit-image, trimesh, fast-simplification, scipy, pillow
+npx gltfpack -i scripts/.out/goose-raw.glb -o public/models/goose.glb -cc -kn -vp 16 -vn 14
+```
+
+`public/models/goose-poster.webp` is a still render of the live scene. It is used while the scene loads and on devices without WebGL.
+
+In the hero, scrolling sweeps a verification plane across the goose, turning glazed ceramic into brushed titanium, while three verification gates light in sequence. The caption explains each stage as it happens.
 
 ## Performance & accessibility notes
 

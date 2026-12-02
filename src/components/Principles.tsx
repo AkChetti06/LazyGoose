@@ -1,61 +1,95 @@
 import { Reveal } from "./ui/Reveal";
 import { SectionLabel } from "./ui/SectionLabel";
 
-/* ---------- 01: interconnected computational nodes ---------- */
+/** A signal packet running along an SVG route (normalised with pathLength=100). */
+function Signal({ d, dur, delay = 0 }: { d: string; dur: number; delay?: number }) {
+  return (
+    <path
+      d={d}
+      pathLength={100}
+      fill="none"
+      stroke="#f5f5f5"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      className="route-signal motion-only"
+      style={
+        {
+          strokeDasharray: "3 97",
+          "--route-len": "-100",
+          "--route-dur": `${dur}s`,
+          animationDelay: `${delay}s`,
+        } as React.CSSProperties
+      }
+    />
+  );
+}
+
+function Module({ x, y, w, h, label, strong = false }: { x: number; y: number; w: number; h: number; label: string; strong?: boolean }) {
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={3} fill={strong ? "#1a1a1a" : "#111"} stroke={strong ? "#a8a8a8" : "#3a3a3a"} />
+      {/* port ticks */}
+      <path d={`M ${x - w / 2 + 6} ${y - h / 2} v 3 M ${x + w / 2 - 6} ${y - h / 2} v 3`} stroke="#555" />
+      <text x={x} y={y + 3} textAnchor="middle" fontSize={7.5} letterSpacing={1} fill={strong ? "#f0f0f0" : "#b5b5b5"} className="font-mono">
+        {label}
+      </text>
+    </g>
+  );
+}
+
+/* ---------- 01: multi-agent network on orthogonal buses ---------- */
 function NodesVisual() {
-  const nodes: [number, number][] = [
-    [40, 40], [130, 28], [210, 70], [70, 120], [160, 132], [240, 150], [110, 200], [200, 215],
-  ];
-  const links: [number, number][] = [
-    [0, 1], [1, 2], [0, 3], [1, 4], [2, 5], [3, 4], [4, 5], [3, 6], [4, 7], [6, 7], [5, 7], [1, 3],
+  const routes = [
+    "M 140 106 V 62 H 95",
+    "M 140 106 V 62 H 185",
+    "M 140 134 V 178 H 95",
+    "M 140 134 V 178 H 185",
+    "M 62 74 V 166",
+    "M 218 74 V 166",
   ];
   return (
     <svg viewBox="0 0 280 240" className="h-full w-full" aria-hidden="true">
-      {links.map(([a, b], i) => {
-        const d = `M ${nodes[a][0]} ${nodes[a][1]} L ${nodes[b][0]} ${nodes[b][1]}`;
-        return (
-          <g key={i}>
-            <path d={d} stroke="#333" strokeWidth={1} />
-            <path d={d} stroke="#e5e5e5" strokeWidth={1} strokeDasharray="1 18" className="anim-dash" style={{ animationDuration: `${5 + (i % 3)}s` }} />
-            <circle r={1.8} fill="#fff" className="motion-only">
-              <animateMotion dur={`${2.4 + (i % 4) * 0.6}s`} repeatCount="indefinite" path={d} begin={`${i * 0.3}s`} />
-            </circle>
-          </g>
-        );
-      })}
-      {nodes.map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
-          <circle r={i === 4 ? 11 : 7} fill="url(#p-metal)" stroke="#888" strokeWidth={0.6} />
-          {i === 4 && <circle r={17} fill="none" stroke="#666" strokeDasharray="2 3" className="anim-spin-slow" style={{ transformOrigin: "center", transformBox: "fill-box" }} />}
-        </g>
+      {routes.map((d) => (
+        <path key={d} d={d} fill="none" stroke="#2e2e2e" strokeWidth={1} />
       ))}
-      <defs>
-        <linearGradient id="p-metal" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#fafafa" />
-          <stop offset="0.5" stopColor="#8a8a8a" />
-          <stop offset="1" stopColor="#d0d0d0" />
-        </linearGradient>
-      </defs>
+      {routes.map((d, i) => (
+        <Signal key={`s-${d}`} d={d} dur={2.6 + (i % 3) * 0.5} delay={i * 0.45} />
+      ))}
+      <Module x={140} y={120} w={88} h={28} label="ORCHESTRATOR" strong />
+      <Module x={62} y={62} w={66} h={24} label="PLAN" />
+      <Module x={218} y={62} w={66} h={24} label="IMPLEMENT" />
+      <Module x={62} y={178} w={66} h={24} label="SECURITY" />
+      <Module x={218} y={178} w={66} h={24} label="TEST" />
+      <text x={140} y={222} textAnchor="middle" fontSize={7.5} letterSpacing={1.6} fill="#5c5c5c" className="font-mono">
+        SCOPED ROLES · ROUTED MESSAGES
+      </text>
     </svg>
   );
 }
 
-/* ---------- 02: circulating feedback loop ---------- */
+/* ---------- 02: feedback circuit with a human checkpoint ---------- */
 function LoopVisual() {
-  const steps = [
-    { x: 18, y: 38, text: "INTENT" },
-    { x: 156, y: 38, text: "AGENTS" },
-    { x: 156, y: 158, text: "REVIEW" },
-    { x: 18, y: 158, text: "FEEDBACK" },
-  ];
+  const loop = "M 70 60 H 210 V 170 H 70 Z";
   return (
     <svg viewBox="0 0 280 240" className="h-full w-full" aria-hidden="true">
-      <path d="M120 58H156 M208 78V158 M156 178H120 M69 158V78" fill="none" stroke="#666" strokeWidth="1.2" />
-      <path d="M149 54L156 58L149 62 M204 151L208 158L212 151 M127 174L120 178L127 182 M65 85L69 78L73 85" fill="none" stroke="#bbb" />
-      {steps.map(s => <g key={s.text}><rect x={s.x} y={s.y} width="102" height="40" rx="3" fill="#151515" stroke="#555" /><text x={s.x+51} y={s.y+23} textAnchor="middle" fontSize="9" fill="#ddd" className="font-mono">{s.text}</text></g>)}
-      <rect x="91" y="99" width="98" height="36" rx="3" fill="#222" stroke="#888" />
-      <text x="140" y="121" textAnchor="middle" fontSize="8" letterSpacing="1" fill="#ddd" className="font-mono">HUMAN</text>
-      <path d="M140 78V99 M140 135V158" stroke="#777" strokeDasharray="3 3" />
+      <path d={loop} fill="none" stroke="#2e2e2e" strokeWidth={1} />
+      <Signal d={loop} dur={6} />
+      <Signal d={loop} dur={6} delay={3} />
+      <Module x={70} y={60} w={64} h={24} label="INTENT" />
+      <Module x={210} y={60} w={64} h={24} label="AGENTS" />
+      <Module x={210} y={170} w={64} h={24} label="EVIDENCE" />
+      {/* the human checkpoint: a gate every cycle must pass */}
+      <g>
+        <rect x={38} y={155} width={64} height={30} rx={3} fill="#1b1b1b" stroke="#d6d6d6" />
+        <path d="M 46 160 v 20 M 94 160 v 20" stroke="#d6d6d6" strokeWidth={1.4} />
+        <text x={70} y={173} textAnchor="middle" fontSize={8.5} letterSpacing={1.4} fill="#f5f5f5" className="font-mono">
+          HUMAN
+        </text>
+      </g>
+      <path d="M 136 56 l 6 4 l -6 4 M 206 112 l 4 6 l 4 -6 M 144 166 l -6 4 l 6 4 M 66 118 l 4 -6 l 4 6" fill="none" stroke="#8a8a8a" />
+      <text x={140} y={222} textAnchor="middle" fontSize={7.5} letterSpacing={1.6} fill="#5c5c5c" className="font-mono">
+        EVERY CYCLE PASSES A HUMAN CHECKPOINT
+      </text>
     </svg>
   );
 }

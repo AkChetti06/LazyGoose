@@ -53,7 +53,7 @@ export function Nav() {
           <Logo priority className="!h-[26px] sm:!h-[28px]" />
         </a>
 
-        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
+        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
               <a
@@ -66,7 +66,7 @@ export function Nav() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <a
             href={REPO_URL}
             target="_blank"
@@ -88,7 +88,7 @@ export function Nav() {
 
         <button
           type="button"
-          className="grid h-10 w-10 place-items-center rounded-[6px] border border-line text-silver md:hidden"
+          className="grid h-10 w-10 place-items-center rounded-[6px] border border-line text-silver lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -112,7 +112,7 @@ export function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="glass mx-auto mt-2 max-w-6xl rounded-[10px] border border-line bg-abyss/90 p-2 md:hidden"
+            className="glass mx-auto mt-2 max-w-6xl rounded-[10px] border border-line bg-abyss/90 p-2 lg:hidden"
           >
             <ul className="flex flex-col">
               {LINKS.map((l, i) => (

@@ -155,6 +155,28 @@ export type Layout = {
   curve: (e: Edge, a: [number, number], b: [number, number]) => string;
 };
 
+type P = [number, number];
+
+/** Orthogonal route through the given points, with softened corners — like a circuit trace. */
+function route(pts: P[], r = 12): string {
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1];
+    const [cx, cy] = pts[i];
+    const [nx, ny] = pts[i + 1];
+    const l1 = Math.hypot(cx - px, cy - py);
+    const l2 = Math.hypot(nx - cx, ny - cy);
+    const k = Math.min(r, l1 / 2, l2 / 2);
+    const ax = cx - ((cx - px) / (l1 || 1)) * k;
+    const ay = cy - ((cy - py) / (l1 || 1)) * k;
+    const bx = cx + ((nx - cx) / (l2 || 1)) * k;
+    const by = cy + ((ny - cy) / (l2 || 1)) * k;
+    d += ` L ${ax} ${ay} Q ${cx} ${cy} ${bx} ${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L ${last[0]} ${last[1]}`;
+}
+
 export const WIDE: Layout = {
   w: 1100,
   h: 600,
@@ -170,10 +192,11 @@ export const WIDE: Layout = {
     integrate: [1040, 330],
   },
   curve: (e, [x1, y1], [x2, y2]) => {
-    if (e.kind === "loop") return `M ${x1} ${y1 - 28} C ${x1} -70, ${x2} -70, ${x2} ${y2 - 28}`;
-    if (e.kind === "rework") return `M ${x1 - 24} ${y1 - 14} C ${x1 - 90} ${y1 - 40}, ${x2 + 120} ${y2 + 10}, ${x2 + 28} ${y2}`;
+    if (e.kind === "loop") return route([[x1, y1 - 28], [x1, 40], [x2, 40], [x2, y2 - 28]], 16);
+    if (e.kind === "rework") return route([[x1, y1 - 26], [x1, 205], [x2, 205], [x2, y2 - 24]]);
+    if (y1 === y2) return `M ${x1} ${y1} L ${x2} ${y2}`;
     const mx = (x1 + x2) / 2;
-    return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+    return route([[x1, y1], [mx, y1], [mx, y2], [x2, y2]]);
   },
 };
 
@@ -192,9 +215,10 @@ export const TALL: Layout = {
     integrate: [180, 890],
   },
   curve: (e, [x1, y1], [x2, y2]) => {
-    if (e.kind === "loop") return `M ${x1 - 28} ${y1} C 0 ${y1}, 0 ${y2}, ${x2 - 28} ${y2}`;
-    if (e.kind === "rework") return `M ${x1 + 26} ${y1 - 10} C 360 ${y1 - 30}, 360 ${y2 + 30}, ${x2 + 26} ${y2 + 6}`;
+    if (e.kind === "loop") return route([[x1 - 28, y1], [16, y1], [16, y2], [x2 - 28, y2]], 14);
+    if (e.kind === "rework") return route([[x1 + 28, y1], [344, y1], [344, y2], [x2 + 26, y2]], 14);
+    if (x1 === x2) return `M ${x1} ${y1} L ${x2} ${y2}`;
     const my = (y1 + y2) / 2;
-    return `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+    return route([[x1, y1], [x1, my], [x2, my], [x2, y2]]);
   },
 };
