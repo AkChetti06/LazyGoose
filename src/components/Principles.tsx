@@ -42,42 +42,20 @@ function NodesVisual() {
 
 /* ---------- 02: circulating feedback loop ---------- */
 function LoopVisual() {
-  const d = "M 140 30 A 90 90 0 1 1 139.9 30";
-  const stations = [
-    { a: -90, label: "INTENT" },
-    { a: 0, label: "AGENTS" },
-    { a: 90, label: "REVIEW" },
-    { a: 180, label: "FEEDBACK" },
+  const steps = [
+    { x: 18, y: 38, text: "INTENT" },
+    { x: 156, y: 38, text: "AGENTS" },
+    { x: 156, y: 158, text: "REVIEW" },
+    { x: 18, y: 158, text: "FEEDBACK" },
   ];
   return (
     <svg viewBox="0 0 280 240" className="h-full w-full" aria-hidden="true">
-      <circle cx={140} cy={120} r={90} fill="none" stroke="#2e2e2e" />
-      <circle cx={140} cy={120} r={90} fill="none" stroke="#bdbdbd" strokeOpacity={0.5} strokeDasharray="60 505" className="anim-spin-slow" style={{ transformOrigin: "140px 120px", animationDuration: "9s" }} />
-      <circle cx={140} cy={120} r={62} fill="none" stroke="#222" strokeDasharray="1 4" />
-      {stations.map((s) => {
-        const r = (s.a * Math.PI) / 180;
-        const x = 140 + Math.cos(r) * 90;
-        const y = 120 + Math.sin(r) * 90;
-        const lx = 140 + Math.cos(r) * 56;
-        const ly = 120 + Math.sin(r) * 56;
-        return (
-          <g key={s.label}>
-            <rect x={x - 5} y={y - 5} width={10} height={10} fill="#0a0a0a" stroke="#c0c0c0" transform={`rotate(45 ${x} ${y})`} />
-            <text x={lx} y={ly + 3} textAnchor="middle" fontSize={7} letterSpacing={1.2} fill="#777" className="font-mono">
-              {s.label}
-            </text>
-          </g>
-        );
-      })}
-      <circle r={4} fill="#fff" className="motion-only">
-        <animateMotion dur="9s" repeatCount="indefinite" path={d} />
-      </circle>
-      <circle r={9} fill="#fff" opacity={0.12} className="motion-only">
-        <animateMotion dur="9s" repeatCount="indefinite" path={d} />
-      </circle>
-      <text x={140} y={150} textAnchor="middle" fontSize={8} letterSpacing={2} fill="#c0c0c0" className="font-mono">
-        HUMAN
-      </text>
+      <path d="M120 58H156 M208 78V158 M156 178H120 M69 158V78" fill="none" stroke="#666" strokeWidth="1.2" />
+      <path d="M149 54L156 58L149 62 M204 151L208 158L212 151 M127 174L120 178L127 182 M65 85L69 78L73 85" fill="none" stroke="#bbb" />
+      {steps.map(s => <g key={s.text}><rect x={s.x} y={s.y} width="102" height="40" rx="3" fill="#151515" stroke="#555" /><text x={s.x+51} y={s.y+23} textAnchor="middle" fontSize="9" fill="#ddd" className="font-mono">{s.text}</text></g>)}
+      <rect x="91" y="99" width="98" height="36" rx="3" fill="#222" stroke="#888" />
+      <text x="140" y="121" textAnchor="middle" fontSize="8" letterSpacing="1" fill="#ddd" className="font-mono">HUMAN</text>
+      <path d="M140 78V99 M140 135V158" stroke="#777" strokeDasharray="3 3" />
     </svg>
   );
 }

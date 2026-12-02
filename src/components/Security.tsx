@@ -15,79 +15,32 @@ const OBJECTIVES = [
 ];
 
 const LAYERS = [
-  { size: 92, label: "L5 · HUMAN APPROVAL" },
-  { size: 76, label: "L4 · INDEPENDENT VERIFICATION" },
-  { size: 60, label: "L3 · ADVERSARIAL REVIEW" },
-  { size: 45, label: "L2 · EXECUTION BOUNDARY" },
-  { size: 31, label: "L1 · SCOPED PERMISSIONS" },
+  { label: "Human approval", detail: "Explicit decision checkpoint" },
+  { label: "Independent verification", detail: "Evidence and acceptance checks" },
+  { label: "Adversarial review", detail: "Failure and abuse scenarios" },
+  { label: "Execution boundary", detail: "Isolated runtime" },
+  { label: "Scoped permissions", detail: "Least-privilege agent access" },
 ];
 
 function LayeredCore() {
   return (
-    <div className="relative mx-auto aspect-[5/4] w-full max-w-[560px]" style={{ perspective: "1200px" }}>
-      {LAYERS.map((l, i) => (
-        <div
-          key={l.label}
-          className="absolute left-1/2 top-[42%] rounded-full border"
-          style={{
-            width: `${l.size}%`,
-            aspectRatio: "1",
-            transform: `translate(-50%, -50%) rotateX(64deg) translateZ(${(i - 2) * -14}px)`,
-            borderColor: `rgba(192,192,192,${0.14 + i * 0.07})`,
-            background: `radial-gradient(circle, rgba(255,255,255,${0.012 + i * 0.008}) 55%, rgba(255,255,255,0.05) 100%)`,
-            boxShadow: i === 0 ? "0 0 80px -20px rgba(255,255,255,0.12)" : undefined,
-          }}
-        >
-          <div
-            className={`absolute inset-[3px] rounded-full border border-dashed border-white/10 ${i % 2 ? "anim-spin-slow" : "anim-spin-slower"}`}
-          />
-        </div>
-      ))}
-
-      {/* scanning ripples travelling outward through every layer */}
-      {[0, 1].map((i) => (
-        <div
-          key={i}
-          className="motion-only absolute left-1/2 top-[42%] aspect-square w-[96%] rounded-full border border-white/50"
-          style={{
-            animation: `lg-ripple 5.2s cubic-bezier(0.3,0.1,0.3,1) ${i * 2.6}s infinite`,
-            boxShadow: "0 0 24px rgba(255,255,255,0.18), inset 0 0 24px rgba(255,255,255,0.08)",
-            opacity: 0,
-          }}
-        />
-      ))}
-
-      {/* metallic core */}
-      <div className="absolute left-1/2 top-[36%] aspect-square w-[17%] -translate-x-1/2 -translate-y-1/2">
-        <div
-          className="h-full w-full rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle at 32% 28%, #ffffff 0%, #d9d9d9 14%, #7a7a7a 42%, #1d1d1d 72%, #4a4a4a 100%)",
-            boxShadow:
-              "0 30px 60px -10px rgba(0,0,0,0.9), 0 0 60px rgba(255,255,255,0.12), inset -6px -10px 24px rgba(0,0,0,0.6)",
-          }}
-        />
-        <div
-          className="absolute inset-[-28%] rounded-full border border-silver/20 anim-spin-slow"
-          style={{ borderTopColor: "rgba(245,245,245,0.7)" }}
-        />
+    <div className="overflow-hidden rounded-md border border-line bg-[#101010]">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+        <span>Verification stack</span><span>Concept / 05 layers</span>
       </div>
-      <div className="absolute left-1/2 top-[48%] h-[4%] w-[20%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-md" />
-
-      {/* layer callouts */}
-      <ul className="absolute inset-0 hidden font-mono text-[9.5px] tracking-[0.16em] text-steel sm:block" aria-hidden="true">
-        {LAYERS.map((l, i) => (
-          <li
-            key={l.label}
-            className="absolute right-0 flex items-center gap-2"
-            style={{ top: `${8 + i * 6}%` }}
-          >
-            <span className="h-px w-6 bg-line sm:w-10" />
-            <span className={i === 1 ? "text-silver" : undefined}>{l.label}</span>
-          </li>
+      <div className="fine-grid relative grid gap-3 px-4 py-6 sm:px-8">
+        {LAYERS.map((layer, i) => (
+          <div key={layer.label} className="relative flex items-center gap-4 rounded-[3px] border border-line bg-[#171717] px-4 py-4 shadow-[0_4px_0_#080808]">
+            <span className="font-mono text-xs text-steel">L{5-i}</span>
+            <div className="min-w-0 flex-1 border-l border-line pl-4">
+              <div className="text-sm font-medium text-platinum">{layer.label}</div>
+              <div className="mt-1 text-xs text-muted">{layer.detail}</div>
+            </div>
+            <span className="h-2 w-2 border border-silver/60" aria-hidden="true" />
+          </div>
         ))}
-      </ul>
+      </div>
+      <div className="border-t border-line px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Research model · not live telemetry</div>
     </div>
   );
 }

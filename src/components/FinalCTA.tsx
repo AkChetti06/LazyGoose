@@ -5,18 +5,7 @@ import { Reveal } from "./ui/Reveal";
 export function FinalCTA() {
   return (
     <section aria-labelledby="cta-title" className="relative isolate overflow-hidden border-t border-line/60 pb-28 pt-10 sm:pb-36">
-      {/* spotlight */}
-      <div
-        aria-hidden="true"
-        className="absolute left-1/2 top-0 -z-10 h-[720px] w-[900px] -translate-x-1/2"
-        style={{
-          background:
-            "radial-gradient(ellipse 38% 60% at 50% 0%, rgba(255,255,255,0.12), rgba(255,255,255,0.03) 45%, transparent 70%)",
-        }}
-      />
-      <div aria-hidden="true" className="absolute left-1/2 top-0 -z-10 h-[520px] w-px -translate-x-1/2 bg-gradient-to-b from-white/30 to-transparent" />
-
-      <SceneSlot variant="cta" className="mx-auto h-[360px] w-full max-w-3xl sm:h-[460px]" />
+      <SceneSlot variant="cta" className="mx-auto mb-8 h-[230px] w-full max-w-md sm:h-[280px]" />
 
       <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
         <Reveal>
